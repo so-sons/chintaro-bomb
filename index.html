@@ -443,6 +443,17 @@ function showOverlay(html, onGo){
   $("go").onclick = ()=>{ $("overlay").classList.add("hidden"); onGo&&onGo(); };
 }
 
+// ===== 画面サイズ合わせ =====
+// スマホがPC幅で表示する場合（縦長なのに幅が広い）でも、画面幅いっぱいに拡大する
+function fit(){
+  const w = document.documentElement.clientWidth, h = innerHeight;
+  const z = (h > w && w > 500) ? w / 480 : 1;
+  $("app").style.zoom = z;
+  $("ovBody").style.zoom = z;
+}
+addEventListener("resize", fit);
+fit();
+
 // ===== 操作 =====
 $("rubBtn").onclick = rub;
 $("endBtn").onclick = ()=>{ if(S.turn.rubs>=S.turn.min) endTurn(); };
