@@ -11,7 +11,7 @@ body{margin:0;font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c",system-
 #app{width:100%;max-width:480px;padding:12px;position:relative}
 h1{font-size:26px;text-align:center;margin:8px 0;color:#d2436b;text-shadow:2px 2px 0 #ffd2df}
 .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 3px 0 #f0d6c4;margin-bottom:12px}
-button{font:inherit;border:none;border-radius:12px;padding:10px 14px;background:#ffb3c6;color:#5a1830;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #e0809a}
+button{touch-action:manipulation;font:inherit;border:none;border-radius:12px;padding:10px 14px;background:#ffb3c6;color:#5a1830;font-weight:bold;cursor:pointer;box-shadow:0 3px 0 #e0809a}
 button:active{transform:translateY(2px);box-shadow:0 1px 0 #e0809a}
 button:disabled{opacity:.4;cursor:default}
 button.big{width:100%;font-size:20px;padding:14px}
@@ -19,13 +19,13 @@ button.sub{background:#e8e0d8;color:#3a2a20;box-shadow:0 3px 0 #c8beb4}
 input{font:inherit;padding:8px;border:2px solid #f0d6c4;border-radius:10px;width:100%}
 .row{display:flex;gap:8px;align-items:center;margin:6px 0}
 .hidden{display:none!important}
-#stage{position:relative;height:330px;display:flex;justify-content:center;align-items:flex-end;touch-action:none;cursor:grab;overflow:hidden;border-radius:16px;background:radial-gradient(circle at 50% 70%,#ffe3ec,#fff4e8 70%)}
-#chin{width:100%;margin-bottom:30px;transition:transform .08s}
+#stage{position:relative;flex:1;min-height:120px;display:flex;justify-content:center;align-items:center;overflow:hidden;border-radius:16px;background:radial-gradient(circle at 50% 70%,#ffe3ec,#fff4e8 70%)}
+#chin{width:100%;height:100%;transition:transform .08s}
 #hud{display:flex;justify-content:space-between;font-size:14px}
-#counter{font-size:22px;font-weight:bold;text-align:center;margin:6px 0}
-#msg{min-height:22px;text-align:center;font-size:14px;color:#a04060}
-.items{display:flex;flex-wrap:wrap;gap:6px}
-.item{background:#fff0c8;box-shadow:0 3px 0 #e0c070;color:#5a4010;font-size:14px;padding:8px 10px}
+#counter{font-size:20px;font-weight:bold;text-align:center;margin:2px 0 4px}
+#msg{min-height:22px;margin:4px 0;text-align:center;font-size:14px;color:#a04060}
+.items{display:flex;gap:6px;overflow-x:auto;padding:4px 0 2px}
+.item{flex:none;background:#fff0c8;box-shadow:0 3px 0 #e0c070;color:#5a4010;font-size:14px;padding:8px 10px}
 .players{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
 .pl{padding:4px 8px;border-radius:8px;background:#f3ebe3}
 .pl.now{background:#ffb3c6;font-weight:bold}
@@ -48,7 +48,13 @@ input{font:inherit;padding:8px;border:2px solid #f0d6c4;border-radius:10px;width
 @keyframes fin{to{transform:scale(1) rotate(-6deg)}}
 .rules{font-size:13px;line-height:1.6}
 .rules li{margin-bottom:2px}
-#look{font-size:12px;color:#a07060}
+body.playing h1{display:none}
+#game{display:flex;flex-direction:column;gap:6px;height:calc(var(--vh,100vh) - 24px)}
+#game .card{margin:0}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;padding:8px}
+.itembox{padding:8px 10px}
+#prof{display:flex;flex-wrap:wrap;gap:4px;font-size:12px}
+#prof span{background:#fff;border-radius:8px;padding:3px 8px;box-shadow:0 2px 0 #f0d6c4}
 </style>
 </head>
 <body>
@@ -65,7 +71,7 @@ input{font:inherit;padding:8px;border:2px solid #f0d6c4;border-radius:10px;width
     <div class="card rules">
       <b>ルール</b>
       <ul>
-        <li>順番にチン太郎を<b>こすって</b>（ドラッグかボタン連打）いく。</li>
+        <li>順番に<b>「シコる」ボタン</b>を押してチン太郎をこすっていく。</li>
         <li>自分の番では<b>最低ノルマ回数</b>は必ずこする。ノルマを超えたら好きなタイミングでターン終了。</li>
         <li>チン太郎をイかせてしまった人が<b>負け</b>。限界はゲームごとにランダム。</li>
         <li>チン太郎は毎回<b>色が違う</b>。表情・汗・震えで限界を読め。こする強さも毎回ちょっとブレる。</li>
@@ -79,12 +85,12 @@ input{font:inherit;padding:8px;border:2px solid #f0d6c4;border-radius:10px;width
   <!-- ゲーム -->
   <div id="game" class="hidden">
     <div class="players" id="plist"></div>
-    <div class="card" style="padding:8px;margin-top:8px">
+    <div id="prof"></div>
+    <div class="card main">
       <div id="hud"><span id="who"></span><span id="mods"></span></div>
-      <div id="look"></div>
       <div id="counter"></div>
       <div id="stage">
-                <svg id="chin" viewBox="0 0 300 200"></svg>
+        <svg id="chin" viewBox="0 0 300 200"></svg>
       </div>
       <div id="msg"></div>
       <div class="row">
@@ -92,13 +98,9 @@ input{font:inherit;padding:8px;border:2px solid #f0d6c4;border-radius:10px;width
         <button class="big sub" id="endBtn" style="flex:1">終了</button>
       </div>
     </div>
-    <div class="card">
-      <b style="font-size:14px">🔍 チン太郎のプロフィール</b>
-      <div id="prof" style="font-size:14px;margin-top:4px;line-height:1.7"></div>
-    </div>
-    <div class="card">
-      <b style="font-size:14px">手持ちアイテム</b>
-      <div class="items" id="items" style="margin-top:6px"></div>
+    <div class="card itembox">
+      <b style="font-size:13px">手持ちアイテム</b>
+      <div class="items" id="items"></div>
     </div>
   </div>
 </div>
@@ -147,7 +149,7 @@ function tasteMult(kind){
   if(kind===L.fav) return 2;
   return base;
 }
-const BASE_MIN = 3, EXTRA_MAX = 6, RUB_PX = 55;
+const BASE_MIN = 3, EXTRA_MAX = 6;
 
 let S; // state
 const $ = id => document.getElementById(id);
@@ -198,6 +200,7 @@ $("start").onclick = ()=>{
   };
   $("setup").classList.add("hidden");
   $("game").classList.remove("hidden");
+  document.body.classList.add("playing");
   startTurn(true);
 };
 
@@ -283,7 +286,8 @@ function profileHTML(all){
   const special = L.taste.id==="gay"||L.taste.id==="jukujo";
   const fav = (special && (all||L.knowTaste)) ? "—" : (all||L.knowFav ? GENRE[L.fav] : "？？？");
   const taste = all||L.knowTaste ? L.taste.name : "？？？";
-  return `<div>色：${L.c.name}</div><div>好きなジャンル：${fav}</div><div>性癖：${taste}</div>`;
+  if(all) return `<div>色：${L.c.name}</div><div>好きなジャンル：${fav}</div><div>性癖：${taste}</div>`;
+  return `<span>🔍 色：${L.c.name}</span><span>💗 好き：${fav}</span><span>🌀 性癖：${taste}</span>`;
 }
 function useItem(i){
   const p = S.players[S.cur], t = S.turn, k = p.items[i];
@@ -358,7 +362,6 @@ function render(keepMsg){
   $("chin").classList.toggle("shake", lv>=3);
   $("plist").innerHTML = S.players.map((q,i)=>`<span class="pl ${i===S.cur?'now':''}">${q.name}（${q.items.length}）</span>`).join("") + `<span class="pl">${S.dir>0?'▶ 順回り':'◀ 逆回り'}</span>`;
   $("who").textContent = `${p.name} の番`;
-  $("look").textContent = `今回のチン太郎：${S.look.label}`;
   $("prof").innerHTML = profileHTML(false);
   $("mods").textContent = t.mult>1 ? "🌶️媚薬中" : "";
   const left = Math.max(0, t.min - t.rubs);
@@ -415,13 +418,14 @@ function explode(){
   S.over = true;
   const p = S.players[S.cur];
   $("chin").innerHTML = chinSVG(4);
-  const st = $("stage"), box = st.getBoundingClientRect();
-  const cx = box.width*22/300;
+  const st = $("stage"), box = {width:st.clientWidth, height:st.clientHeight};
+  const sc = Math.min(box.width/300, box.height/200);
+  const cx = (box.width-300*sc)/2 + 22*sc, cy = (box.height-200*sc)/2 + 100*sc;
   for(let i=0;i<40;i++){
     const d = document.createElement("div"); d.className="drop";
     st.appendChild(d);
     const ang = -Math.PI/2 + (Math.random()-0.55)*2.2, sp = 7+Math.random()*10;
-    let x=cx, y=box.height*0.5, vx=Math.cos(ang)*sp, vy=Math.sin(ang)*sp;
+    let x=cx, y=cy, vx=Math.cos(ang)*sp, vy=Math.sin(ang)*sp;
     (function step(){ x+=vx; y+=vy; vy+=0.4; d.style.left=x+"px"; d.style.top=y+"px"; if(y<box.height+30) requestAnimationFrame(step); else d.remove(); })();
   }
   setTimeout(()=>inkAttack(12, 35), 120);
@@ -434,6 +438,7 @@ function explode(){
       <button class="big" id="go">もう一回</button>`, ()=>{
         $("flash").classList.remove("on"); $("flash").classList.add("hidden"); $("ink").innerHTML="";
         $("game").classList.add("hidden"); $("setup").classList.remove("hidden");
+        document.body.classList.remove("playing");
       });
   }, 2300);
 }
@@ -450,6 +455,7 @@ function fit(){
   const z = (h > w && w > 500) ? w / 480 : 1;
   $("app").style.zoom = z;
   $("ovBody").style.zoom = z;
+  document.documentElement.style.setProperty("--vh", (h / z) + "px");
 }
 addEventListener("resize", fit);
 fit();
@@ -457,14 +463,6 @@ fit();
 // ===== 操作 =====
 $("rubBtn").onclick = rub;
 $("endBtn").onclick = ()=>{ if(S.turn.rubs>=S.turn.min) endTurn(); };
-let dragY=null, dragX=0, acc=0;
-$("stage").addEventListener("pointerdown",e=>{ dragY=e.clientY; dragX=e.clientX; acc=0; $("stage").setPointerCapture(e.pointerId); });
-$("stage").addEventListener("pointermove",e=>{
-  if(dragY===null||S.over||!$("overlay").classList.contains("hidden")) return;
-  acc += Math.abs(e.clientY-dragY)+Math.abs(e.clientX-dragX); dragY=e.clientY; dragX=e.clientX;
-  if(acc>=RUB_PX){ acc=0; if(!$("rubBtn").disabled) rub(); }
-});
-["pointerup","pointercancel"].forEach(ev=>$("stage").addEventListener(ev,()=>dragY=null));
 </script>
 </body>
 </html>
