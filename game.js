@@ -43,7 +43,7 @@ const COLORS = [
   {name:"アイス(激レア)", w:3, skin:"#bfe6ff", head:"#8fb8ff"},
 ];
 const STAMPS = ["😂","😱","🙏","👀","💦","🔥","👏","🤡","はよ！","ビビってる？","セーフ！","ざまぁｗ","やめろ！","いけいけ！","おつかれ","ゆるして"];
-const BASE_MIN = 3, EXTRA_MAX = 6, MAX_PLAYERS = 30, ITEM_LIMIT = 2, HAND_MAX = 5;
+const BASE_MIN = 3, EXTRA_MAX = 6, MAX_PLAYERS = 30, ITEM_LIMIT = 2, HAND_MAX = 3;
 
 function pickW(arr){ let r=Math.random()*arr.reduce((a,b)=>a+b.w,0); for(const x of arr){ if((r-=x.w)<0) return x; } return arr[0]; }
 function hex2rgb(h){ return [1,3,5].map(i=>parseInt(String(h).substr(i,2),16)||0); }
