@@ -43,7 +43,7 @@ const COLORS = [
   {name:"アイス(激レア)", w:3, skin:"#bfe6ff", head:"#8fb8ff"},
 ];
 const STAMPS = ["😂","😱","🙏","👀","💦","🔥","👏","🤡","はよ！","ビビってる？","セーフ！","ざまぁｗ","やめろ！","いけいけ！","おつかれ","ゆるして"];
-const BASE_MIN = 3, EXTRA_MAX = 6, MAX_PLAYERS = 30;
+const BASE_MIN = 3, EXTRA_MAX = 6, MAX_PLAYERS = 30, ITEM_LIMIT = 2, HAND_MAX = 5;
 
 function pickW(arr){ let r=Math.random()*arr.reduce((a,b)=>a+b.w,0); for(const x of arr){ if((r-=x.w)<0) return x; } return arr[0]; }
 function hex2rgb(h){ return [1,3,5].map(i=>parseInt(String(h).substr(i,2),16)||0); }
@@ -71,11 +71,11 @@ function newGame(members){
 }
 function startTurn(first){
   const p = S.players[S.cur], n = S.next;
-  S.turn = {rubs:0, min: BASE_MIN + n.extraMin, mult:n.mult, usedItem:false};
+  S.turn = {rubs:0, min: BASE_MIN + n.extraMin, mult:n.mult, used:0};
   S.next = {mult:1, extraMin:0};
   const notes = [];
   if(first) notes.push({t:`今回のチン太郎は「${S.look.label}」`});
-  if(!first && Math.random()<0.35 && p.items.length<5){
+  if(!first && p.items.length < HAND_MAX){
     const it = drawItem(); p.items.push(it); notes.push({t:`アイテム補充：${ITEMS[it].name}`, to:p.id});
   }
   if(S.turn.mult>1) notes.push({t:"🌶️ 媚薬が効いている！こすり効果2倍"});
@@ -146,9 +146,9 @@ function playVideo(kind, head){
 function useItem(pid, i){
   const p = S.players[S.cur], t = S.turn, k = p.items[i];
   if(!k) return;
-  if(t.usedItem){ emit({k:"say", m:"アイテムは1ターン1個まで！", to:pid}); return; }
+  if(t.used >= ITEM_LIMIT){ emit({k:"say", m:`アイテムは1ターン${ITEM_LIMIT}個まで！`, to:pid}); return; }
   if(k==="ring"){ emit({k:"say", m:"💍 寸止めリングは持ってるだけで自動発動します", to:pid}); return; }
-  p.items.splice(i,1); t.usedItem = true;
+  p.items.splice(i,1); t.used++;
   switch(k){
     case "aphro": S.next.mult = 2; emit({k:"say", m:"🌶️ 次の人に媚薬を仕込んだ…"}); break;
     case "quota": S.next.extraMin += 3; emit({k:"say", m:"📜 次の人のノルマ+3！"}); break;
@@ -433,7 +433,7 @@ function render(){
   if(now) $("plist").scrollLeft = now.offsetLeft - $("plist").clientWidth/2 + now.offsetWidth/2;
   $("who").textContent = `${p.name} の番${online && mine ? "（あなた）" : ""}`;
   $("prof").innerHTML = profileHTML(false);
-  $("mods").textContent = [S.dir>0?"▶順":"◀逆", t.mult>1?"🌶️媚薬中":""].filter(Boolean).join(" ");
+  $("mods").textContent = [S.dir>0?"▶順":"◀逆", t.mult>1?"🌶️媚薬中":"", `🎒あと${Math.max(0, ITEM_LIMIT - t.used)}個`].filter(Boolean).join(" ");
   const left = Math.max(0, t.min - t.rubs);
   $("counter").textContent = left>0 ? `ノルマあと ${left} 回` : (t.min===0 && t.rubs===0 ? "ノルマ免除中" : `ノルマ達成！（追加 ${t.rubs - t.min}/${EXTRA_MAX}）`);
   $("rubBtn").disabled = !mine || S.over || t.rubs >= t.min + EXTRA_MAX;
